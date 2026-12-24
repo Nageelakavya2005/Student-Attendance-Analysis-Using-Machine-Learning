@@ -1,0 +1,159 @@
+{% extends 'dashboardbase.html' %}
+{% block content %}
+<section style="padding-top: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <div>
+            <h2 style="margin-bottom: 5px;">Analytics & Reports</h2>
+            <p style="color: var(--text-light); margin: 0;">Overview of student attendance and ML risk predictions.</p>
+        </div>
+        <button class="btn-primary" onclick="window.print()" style="padding: 10px 20px; font-size: 14px; gap: 8px;">
+            <i class="fa-solid fa-print"></i> Print Report
+        </button>
+    </div>
+
+    <!-- Stats Overview -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; margin-bottom: 40px;">
+        <!-- Total Students -->
+        <div class="glass-card" style="padding: 24px; border-radius: 24px; display: flex; align-items: center; gap: 20px;">
+            <div style="width: 60px; height: 60px; border-radius: 16px; background: rgba(59, 130, 246, 0.1); color: #3b82f6; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                <i class="fa-solid fa-user-graduate"></i>
+            </div>
+            <div>
+                <p style="color: var(--text-light); font-size: 14px; font-weight: 600; margin-bottom: 4px;">Total Students</p>
+                <h3 style="font-size: 28px; margin: 0; color: var(--text-dark);">{{ total_students }}</h3>
+            </div>
+        </div>
+
+        <!-- Overall Attendance -->
+        <div class="glass-card" style="padding: 24px; border-radius: 24px; display: flex; align-items: center; gap: 20px;">
+            <div style="width: 60px; height: 60px; border-radius: 16px; background: rgba(16, 185, 129, 0.1); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                <i class="fa-solid fa-chart-pie"></i>
+            </div>
+            <div>
+                <p style="color: var(--text-light); font-size: 14px; font-weight: 600; margin-bottom: 4px;">Overall Attendance</p>
+                <h3 style="font-size: 28px; margin: 0; color: var(--text-dark);">{{ attendance_percentage }}%</h3>
+            </div>
+        </div>
+        
+        <!-- High Risk Students -->
+        <div class="glass-card" style="padding: 24px; border-radius: 24px; display: flex; align-items: center; gap: 20px;">
+            <div style="width: 60px; height: 60px; border-radius: 16px; background: rgba(239, 68, 68, 0.1); color: #ef4444; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <p style="color: var(--text-light); font-size: 14px; font-weight: 600; margin-bottom: 4px;">High Risk Alerts</p>
+                <h3 style="font-size: 28px; margin: 0; color: var(--text-dark);">{{ risk_data.0 }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px;">
+        <!-- Chart Section -->
+        <div class="glass-card" style="padding: 30px; border-radius: 24px; height: fit-content;">
+            <h3 style="margin-bottom: 20px; font-size: 18px; color: var(--primary);">Risk Distribution</h3>
+            <div style="position: relative; height: 250px; width: 100%;">
+                <canvas id="riskChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Table Section -->
+        <div class="glass-card" style="padding: 30px; border-radius: 24px; overflow: hidden;">
+            <h3 style="margin-bottom: 20px; font-size: 18px; color: var(--primary);">Recent ML Predictions</h3>
+            
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid rgba(0,0,0,0.05);">
+                            <th style="padding: 15px 20px; font-weight: 600; color: var(--text-light); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Student</th>
+                            <th style="padding: 15px 20px; font-weight: 600; color: var(--text-light); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Prediction Date</th>
+                            <th style="padding: 15px 20px; font-weight: 600; color: var(--text-light); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Pass Probability</th>
+                            <th style="padding: 15px 20px; font-weight: 600; color: var(--text-light); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Risk Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pred in predictions %}
+                        <tr style="border-bottom: 1px solid rgba(0,0,0,0.02); transition: background 0.3s ease;">
+                            <td style="padding: 15px 20px;">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div style="width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.1), rgba(var(--secondary-rgb), 0.1)); display: flex; align-items: center; justify-content: center; color: var(--primary); font-weight: 700;">
+                                        {{ pred.student.user.username|make_list|first|upper }}
+                                    </div>
+                                    <div>
+                                        <p style="margin: 0; font-weight: 600; color: var(--text-dark);">{{ pred.student.user.username }}</p>
+                                        <p style="margin: 0; font-size: 12px; color: var(--text-light);">{{ pred.student.student_id }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="padding: 15px 20px; color: var(--text-light);">{{ pred.prediction_date|date:"M d, Y" }}</td>
+                            <td style="padding: 15px 20px;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div style="flex-grow: 1; height: 8px; background: rgba(0,0,0,0.05); border-radius: 4px; overflow: hidden;">
+                                        <div style="height: 100%; width: {{ pred.pass_probability }}%; background: {% if pred.pass_probability > 70 %}#10B981{% elif pred.pass_probability > 40 %}#F59E0B{% else %}#EF4444{% endif %}; border-radius: 4px;"></div>
+                                    </div>
+                                    <span style="font-weight: 600; font-size: 14px;">{{ pred.pass_probability|floatformat:1 }}%</span>
+                                </div>
+                            </td>
+                            <td style="padding: 15px 20px;">
+                                <span style="background: {% if pred.risk_level == 'Low' %}rgba(16, 185, 129, 0.1){% elif pred.risk_level == 'Medium' %}rgba(245, 158, 11, 0.1){% else %}rgba(239, 68, 68, 0.1){% endif %}; color: {% if pred.risk_level == 'Low' %}#10b981{% elif pred.risk_level == 'Medium' %}#f59e0b{% else %}#ef4444{% endif %}; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">
+                                    {{ pred.risk_level }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="padding: 30px; text-align: center; color: var(--text-light);">
+                                No ML predictions available yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('riskChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['High Risk', 'Medium Risk', 'Low Risk'],
+                    datasets: [{
+                        data: {{ risk_data|safe }},
+                        backgroundColor: [
+                            '#EF4444', // Red
+                            '#F59E0B', // Yellow
+                            '#10B981'  // Green
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    family: "'Inter', sans-serif",
+                                    size: 13
+                                }
+                            }
+                        }
+                    },
+                    cutout: '75%'
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

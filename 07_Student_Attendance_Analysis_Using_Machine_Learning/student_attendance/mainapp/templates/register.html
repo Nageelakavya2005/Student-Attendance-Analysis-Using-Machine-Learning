@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="auth-section" style="min-height: 100vh; display: flex; padding: 140px 20px 60px 20px;">
+    <div class="glass-card" style="width: 100%; max-width: 1100px; padding: 0; display: flex; overflow: hidden;">
+        
+        <!-- Side Info Panel -->
+        <div style="flex: 1; padding: 50px; background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(124, 58, 237, 0.05)); border-right: 1px solid var(--glass-border); display: flex; flex-direction: column; justify-content: center;">
+            <div class="logo-icon-wrapper" style="margin-bottom: 30px;">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h2 style="font-size: 36px; font-weight: 800; margin-bottom: 20px; line-height: 1.2;">Create your <br><span class="gradient-text">Institution Account</span></h2>
+            <p style="color: var(--text-light); line-height: 1.8; margin-bottom: 40px; font-size: 15px;">
+                Join SAAMS to automatically analyze daily attendance data and generate actionable risk alerts. Our XGBoost engine predicts student performance with 94.6% accuracy.
+            </p>
+            
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="width: 32px; height: 32px; background: rgba(255,255,255,0.6); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); flex-shrink: 0;"><i class="fa-solid fa-check"></i></div>
+                    <span style="font-weight: 600; font-size: 14px;">Automated Risk Identification</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="width: 32px; height: 32px; background: rgba(255,255,255,0.6); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); flex-shrink: 0;"><i class="fa-solid fa-check"></i></div>
+                    <span style="font-weight: 600; font-size: 14px;">Smart Reporting & Data Export</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="width: 32px; height: 32px; background: rgba(255,255,255,0.6); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); flex-shrink: 0;"><i class="fa-solid fa-check"></i></div>
+                    <span style="font-weight: 600; font-size: 14px;">Real-time Performance Dashboard</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register Form Panel -->
+        <div style="flex: 1.2; padding: 50px; display: flex; flex-direction: column; justify-content: center; background: rgba(255,255,255,0.2);">
+            <div class="text-center" style="text-align: center; margin-bottom: 30px;">
+                <h2>Create an Account</h2>
+                <p style="color: var(--text-light); font-size: 14px;">Join SAAMS for smart attendance analysis</p>
+            </div>
+            
+            <form method="POST" action="">
+                {% csrf_token %}
+
+                <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                    <div class="form-group" style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">First Name</label>
+                        <input type="text" name="first_name" style="width: 100%; padding: 15px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.6); background: rgba(255,255,255,0.5); backdrop-filter: blur(12px); outline: none; font-size: 15px; color: var(--text-main); transition: all 0.3s ease; box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);" placeholder="John" required>
+                    </div>
+                    <div class="form-group" style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">Last Name</label>
+                        <input type="text" name="last_name" style="width: 100%; padding: 15px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.6); background: rgba(255,255,255,0.5); backdrop-filter: blur(12px); outline: none; font-size: 15px; color: var(--text-main); transition: all 0.3s ease; box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);" placeholder="Doe" required>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                    <div class="form-group" style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">Email Address</label>
+                        <input type="email" name="email" style="width: 100%; padding: 15px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.6); background: rgba(255,255,255,0.5); backdrop-filter: blur(12px); outline: none; font-size: 15px; color: var(--text-main); transition: all 0.3s ease; box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);" placeholder="name@example.com" required>
+                    </div>
+                    
+                    <div class="form-group" style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">Account Role</label>
+                        <select name="role" style="width: 100%; padding: 15px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.6); background: rgba(255,255,255,0.5); backdrop-filter: blur(12px); outline: none; cursor: pointer; font-size: 15px; color: var(--text-main); transition: all 0.3s ease; box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);">
+                            <option value="Student">Student</option>
+                            <option value="Faculty">Faculty</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">Organization / Institution Name</label>
+                    <input type="text" name="organization" style="width: 100%; padding: 15px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.6); background: rgba(255,255,255,0.5); backdrop-filter: blur(12px); outline: none; font-size: 15px; color: var(--text-main); transition: all 0.3s ease; box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);" placeholder="E.g., Stanford University" required>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">Password</label>
+                    <input type="password" name="password" style="width: 100%; padding: 15px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.6); background: rgba(255,255,255,0.5); backdrop-filter: blur(12px); outline: none; font-size: 15px; color: var(--text-main); transition: all 0.3s ease; box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);" placeholder="••••••••" required>
+                    <p style="font-size: 12px; color: var(--text-light); margin-top: 6px;"><i class="fa-solid fa-circle-info"></i> Must be at least 8 characters long.</p>
+                </div>
+                
+                <div style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 25px;">
+                    <input type="checkbox" id="terms" required style="width: 16px; height: 16px; accent-color: var(--primary); margin-top: 3px;">
+                    <label for="terms" style="font-size: 13px; color: var(--text-light); line-height: 1.5; cursor: pointer;">I agree to the <a href="#" style="color: var(--primary); font-weight: 600;">Terms of Service</a> and <a href="#" style="color: var(--primary); font-weight: 600;">Privacy Policy</a>.</label>
+                </div>
+                
+                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Create Account</button>
+            </form>
+            
+            <div style="text-align: center; margin-top: 20px; font-size: 14px;">
+                <span style="color: var(--text-light);">Already have an account?</span> 
+                <a href="{% url 'login' %}" style="color: var(--primary); font-weight: 600;">Sign in</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('form');
+        const card = document.querySelector('.glass-card');
+        
+        if(form && card) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Add a cool 3D rotation effect to the card
+                card.style.transition = 'all 0.8s ease-in-out';
+                // Force a browser reflow
+                void card.offsetWidth;
+                
+                card.style.transform = 'perspective(1200px) rotateY(-360deg) scale(0.95)';
+                card.style.opacity = '0.5';
+                
+                // Change button text to show loading
+                const btn = form.querySelector('button[type="submit"]');
+                if(btn) {
+                    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Creating Account...';
+                    btn.disabled = true;
+                }
+                
+                // Actually submit the form after the animation completes
+                setTimeout(() => {
+                    form.submit();
+                }, 800);
+            });
+        }
+    });
+</script>
+{% endblock %}

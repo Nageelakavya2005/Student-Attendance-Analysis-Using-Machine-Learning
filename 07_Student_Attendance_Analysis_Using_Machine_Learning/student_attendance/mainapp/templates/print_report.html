@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Attendance Report</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #1a1a1a;
+            margin: 0;
+            padding: 40px;
+            background: white;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0 0 10px 0;
+            font-size: 24px;
+            text-transform: uppercase;
+        }
+        .header p {
+            margin: 5px 0;
+            color: #555;
+            font-size: 14px;
+        }
+        .meta-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+            font-size: 13px;
+        }
+        th {
+            background-color: #f9fafb;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .footer {
+            margin-top: 50px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+        .signature {
+            border-top: 1px solid #000;
+            padding-top: 5px;
+            width: 200px;
+            text-align: center;
+        }
+        
+        /* Print Styles */
+        @media print {
+            body { padding: 0; }
+            .no-print { display: none !important; }
+            @page { margin: 2cm; }
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="no-print" style="text-align: right; margin-bottom: 20px;">
+        <button onclick="window.print()" style="background: #4f46e5; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif;">
+            Print Report (PDF)
+        </button>
+        <button onclick="window.close(); window.location.href='{% url 'faculty_my_students' %}';" style="background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-left: 10px; font-family: 'Inter', sans-serif;">
+            Close Tab / Go Back
+        </button>
+    </div>
+
+    <div class="header">
+        <h1>{{ org.organization_name }}</h1>
+        <p>Faculty Student Attendance Report</p>
+        <p>Generated on: {{ date|date:"F d, Y - h:i A" }}</p>
+    </div>
+
+    <div class="meta-info">
+        <div>
+            <strong>Faculty Name:</strong> {% if faculty %}{{ faculty.user.username }}{% else %}N/A{% endif %}<br>
+            <strong>Department:</strong> {% if faculty %}{{ faculty.department }}{% else %}N/A{% endif %}
+        </div>
+        <div style="text-align: right;">
+            <strong>Branch:</strong> {% if faculty %}{{ faculty.branch }}{% else %}N/A{% endif %}<br>
+            <strong>Year/Section:</strong> {% if faculty %}Year {{ faculty.year }} - Sec {{ faculty.section }}{% else %}N/A{% endif %}
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 5%;">S.No</th>
+                <th style="width: 20%;">Student ID</th>
+                <th style="width: 35%;">Student Name</th>
+                <th style="width: 10%; text-align: center;">Total Classes</th>
+                <th style="width: 10%; text-align: center;">Present</th>
+                <th style="width: 10%; text-align: center;">Absent</th>
+                <th style="width: 10%; text-align: center;">Attendance %</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in student_data %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ student.id }}</td>
+                <td>{{ student.name }}</td>
+                <td style="text-align: center;">{{ student.total }}</td>
+                <td style="text-align: center;">{{ student.present }}</td>
+                <td style="text-align: center;">{{ student.absent }}</td>
+                <td style="text-align: center; font-weight: 600; color: {% if student.percentage < 70 %}#ef4444{% else %}#10b981{% endif %};">
+                    {{ student.percentage }}%
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 30px;">No students assigned or no attendance records found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <div>
+            <p>Total Students: {{ student_data|length }}</p>
+        </div>
+        <div style="margin-top: 40px;">
+            <div class="signature">Faculty Signature</div>
+        </div>
+    </div>
+
+    <script>
+        // Automatically trigger print dialog on load
+        window.onload = function() {
+            // window.print();
+        };
+    </script>
+</body>
+</html>

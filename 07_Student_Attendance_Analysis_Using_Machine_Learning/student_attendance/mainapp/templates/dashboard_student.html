@@ -1,0 +1,243 @@
+{% extends 'dashboardbase.html' %}
+
+{% block content %}
+<section style="padding-top: 24px;">
+    <div class="container">
+        <!-- Dashboard Header -->
+        <div class="section-header fade-up" style="text-align: left; margin-bottom: 40px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1 class="title" style="font-size: 36px;">Welcome back, <span class="gradient-text">{{ request.user.username }}</span></h1>
+                <p style="color: var(--text-light); margin-top: 5px;">Here is your current attendance standing.</p>
+            </div>
+            <div style="display: flex; gap: 15px;">
+                <a href="{% url 'student_profile' %}" class="btn-primary" style="padding: 10px 20px; font-size: 14px; text-decoration: none;"><i class="fa-solid fa-user"></i> My Profile</a>
+            </div>
+        </div>
+
+        <!-- Top Stats Row -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 30px;">
+            <div class="glass-card fade-up" style="padding: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h3 style="font-size: 14px; color: var(--text-light); font-weight: 600; text-transform: uppercase;">Total Classes</h3>
+                    <div class="icon-purple" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center;"><i class="fa-solid fa-book-open"></i></div>
+                </div>
+                <h2 style="font-size: 32px; font-weight: 800;" id="stat-total-classes">--</h2>
+                <div style="margin-top: 10px; font-size: 13px; color: var(--success); font-weight: 600;"><i class="fa-solid fa-arrow-up"></i> Real-time Sync</div>
+            </div>
+            
+            <div class="glass-card fade-up" data-delay="0.1" style="padding: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h3 style="font-size: 14px; color: var(--text-light); font-weight: 600; text-transform: uppercase;">My Attendance %</h3>
+                    <div class="icon-green" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center;"><i class="fa-solid fa-chart-pie"></i></div>
+                </div>
+                <h2 style="font-size: 32px; font-weight: 800;" id="stat-avg-attendance">--%</h2>
+                <div style="margin-top: 10px; font-size: 13px; color: var(--success); font-weight: 600;"><i class="fa-solid fa-arrow-up"></i> Real-time Sync</div>
+            </div>
+            
+            <div class="glass-card fade-up" data-delay="0.2" style="padding: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h3 style="font-size: 14px; color: var(--text-light); font-weight: 600; text-transform: uppercase;">My Risk Level</h3>
+                    <div class="icon-red" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                </div>
+                <h2 style="font-size: 32px; font-weight: 800;" id="stat-at-risk">--</h2>
+                <div style="margin-top: 10px; font-size: 13px; color: var(--text-light); font-weight: 600;">Latest Prediction</div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+            <!-- Left Column: Charts -->
+            <div style="display: flex; flex-direction: column; gap: 30px;">
+                <div class="glass-card fade-up" data-delay="0.4" style="padding: 30px; min-height: 350px;">
+                    <h3 style="font-size: 18px; margin-bottom: 20px; font-weight: 700;">My Weekly Attendance</h3>
+                    <div style="width: 100%; height: 300px; display: flex; align-items: center; justify-content: center;">
+                        <canvas id="weeklyTrendsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Sidebar -->
+            <div style="display: flex; flex-direction: column; gap: 30px;">
+                <div class="glass-card fade-up" data-delay="0.6" style="padding: 30px;">
+                    <h3 style="font-size: 18px; margin-bottom: 20px; font-weight: 700;">Important Alerts</h3>
+                    
+                    <div id="action-alerts-container">
+                        <p style="text-align: center; color: var(--text-light); padding: 20px;">Loading alerts...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if show_alert %}
+<!-- Full Screen Alert Overlay -->
+<div id="studentAlertModal" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(239, 68, 68, 0.95); backdrop-filter: blur(10px); z-index: 9999; display: flex; align-items: center; justify-content: center; flex-direction: column; color: white; animation: fadeIn 0.5s ease-out;">
+    <div style="font-size: 80px; margin-bottom: 20px; animation: bounce 1s infinite alternate;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+    <h1 style="font-size: 48px; font-weight: 800; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 2px;">Critical Attendance Alert</h1>
+    <div style="background: rgba(0,0,0,0.2); padding: 30px; border-radius: 20px; text-align: center; max-width: 600px; margin-bottom: 40px; border: 1px solid rgba(255,255,255,0.2);">
+        <p style="font-size: 24px; margin-bottom: 10px;">Your attendance has dropped below 70%!</p>
+        <p style="font-size: 18px; opacity: 0.9; margin: 0;">Total Classes: <strong>{{ total_classes }}</strong> | Current Attendance: <strong>{{ attendance_percentage }}%</strong></p>
+        <p style="font-size: 16px; opacity: 0.8; margin-top: 15px;">Please contact your faculty or administration immediately to avoid academic penalties.</p>
+    </div>
+    <button onclick="document.getElementById('studentAlertModal').style.display='none'" style="background: white; color: #ef4444; border: none; padding: 15px 40px; font-size: 18px; font-weight: 700; border-radius: 30px; cursor: pointer; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">I Understand</button>
+</div>
+
+<script>
+    // Play alert sound for 5 seconds (pulsing alarm)
+    document.addEventListener('DOMContentLoaded', function() {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playBeep(time) {
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.type = 'square';
+            oscillator.frequency.setValueAtTime(880, time); // Higher pitch for alarm
+            
+            gainNode.gain.setValueAtTime(0.1, time);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, time + 0.4); // Fade out quickly
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            oscillator.start(time);
+            oscillator.stop(time + 0.5);
+        }
+
+        // Play beeps for 5 seconds (10 beeps, 0.5s interval)
+        for (let i = 0; i < 10; i++) {
+            playBeep(audioCtx.currentTime + (i * 0.5));
+        }
+    });
+</script>
+
+<style>
+    @keyframes bounce {
+        from { transform: translateY(0); }
+        to { transform: translateY(-20px); }
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+</style>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Chart.js
+        const ctx = document.getElementById('weeklyTrendsChart');
+        let trendsChart = null;
+
+        if (ctx) {
+            Chart.defaults.color = '#9ca3af';
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            
+            trendsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+                    datasets: [{
+                        label: 'Attendance Status (1=Present, 0=Absent)',
+                        data: [0, 0, 0, 0, 0],
+                        backgroundColor: 'rgba(99, 102, 241, 0.8)',
+                        borderRadius: 8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1,
+                            ticks: {
+                                stepSize: 1,
+                                callback: function(value) {
+                                    if(value === 1) return 'Present';
+                                    if(value === 0) return 'Absent';
+                                    return '';
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // Real-time API Polling
+        function fetchDashboardStats() {
+            fetch('/api/dashboard/stats/')
+                .then(response => response.json())
+                .then(data => {
+                    // Update Stats
+                    if (document.getElementById('stat-total-classes')) {
+                        document.getElementById('stat-total-classes').innerText = data.total_classes !== undefined ? data.total_classes : '--';
+                    }
+                    if (document.getElementById('stat-avg-attendance')) {
+                        document.getElementById('stat-avg-attendance').innerText = `${data.avg_attendance}%`;
+                        document.getElementById('stat-avg-attendance').style.color = data.avg_attendance >= 75 ? 'var(--text-dark)' : 'var(--danger)';
+                    }
+                    if (document.getElementById('stat-at-risk')) {
+                        document.getElementById('stat-at-risk').innerText = data.risk_level || 'Low';
+                        document.getElementById('stat-at-risk').style.color = data.risk_level === 'High' ? 'var(--danger)' : 'var(--text-dark)';
+                    }
+
+                    // Update Chart
+                    if (trendsChart && data.weekly_trends) {
+                        trendsChart.data.labels = data.weekly_trends.labels;
+                        trendsChart.data.datasets[0].data = data.weekly_trends.data;
+                        trendsChart.update();
+                    }
+
+                    // Update Alerts
+                    if (document.getElementById('action-alerts-container')) {
+                        const container = document.getElementById('action-alerts-container');
+                        if (data.alerts && data.alerts.length > 0) {
+                            let alertsHtml = '<div style="display: flex; flex-direction: column; gap: 10px;">';
+                            data.alerts.forEach(alert => {
+                                alertsHtml += `
+                                    <div style="background: ${alert.bg_color || 'rgba(0,0,0,0.02)'}; border-left: 4px solid ${alert.color || '#3b82f6'}; padding: 15px; border-radius: 8px;">
+                                        <p style="margin: 0; font-size: 13px; color: var(--text-dark);">${alert.message}</p>
+                                    </div>
+                                `;
+                            });
+                            alertsHtml += '</div>';
+                            container.innerHTML = alertsHtml;
+                        } else {
+                            container.innerHTML = `
+                                <div style="background: rgba(16, 185, 129, 0.05); padding: 15px; border-radius: 8px; text-align: center;">
+                                    <i class="fa-solid fa-check-circle" style="color: #10B981; font-size: 24px; margin-bottom: 10px;"></i>
+                                    <p style="margin: 0; font-size: 13px; color: #10B981; font-weight: 600;">No actions required.</p>
+                                </div>
+                            `;
+                        }
+                    }
+                })
+                .catch(error => console.error('Error fetching dashboard stats:', error));
+        }
+
+        // Initial fetch and set interval
+        fetchDashboardStats();
+        setInterval(fetchDashboardStats, 5000);
+    });
+</script>
+{% endblock %}

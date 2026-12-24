@@ -1,0 +1,86 @@
+{% extends 'dashboardbase.html' %}
+{% block content %}
+<section style="padding-top: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <div>
+            <h2 style="margin-bottom: 5px;">Student Profile: {{ student_profile.user.username }}</h2>
+            <p style="color: var(--text-light); margin: 0;">Detailed academic and attendance profile.</p>
+        </div>
+        <button onclick="window.history.back()" class="btn-secondary" style="padding: 10px 20px; font-size: 14px; gap: 8px;">
+            <i class="fa-solid fa-arrow-left"></i> Go Back
+        </button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 30px;">
+        <!-- Profile Sidebar -->
+        <div class="glass-card" style="padding: 30px; border-radius: 24px; text-align: center; height: fit-content;">
+            <div style="width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; color: white; font-size: 40px; font-weight: 700; margin: 0 auto 20px auto;">
+                {{ student_profile.user.username|make_list|first|upper }}
+            </div>
+            <h3 style="margin: 0 0 5px 0; font-size: 24px; color: var(--text-dark);">{{ student_profile.user.username }}</h3>
+            <p style="margin: 0 0 20px 0; color: var(--text-light); font-weight: 500;">{{ student_profile.user.email }}</p>
+            
+            <div style="text-align: left; background: rgba(0,0,0,0.02); padding: 20px; border-radius: 16px; display: flex; flex-direction: column; gap: 15px;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-light); font-size: 13px; font-weight: 600;">Student ID</span>
+                    <span style="font-weight: 700; color: var(--text-dark); font-size: 13px;">{{ student_profile.student_id }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-light); font-size: 13px; font-weight: 600;">Branch</span>
+                    <span style="font-weight: 700; color: var(--text-dark); font-size: 13px;">{{ student_profile.branch }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-light); font-size: 13px; font-weight: 600;">Year / Sec</span>
+                    <span style="font-weight: 700; color: var(--text-dark); font-size: 13px;">{{ student_profile.year }} / {{ student_profile.section }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-light); font-size: 13px; font-weight: 600;">Gender</span>
+                    <span style="font-weight: 700; color: var(--text-dark); font-size: 13px;">{{ student_profile.gender }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats and Prediction Area -->
+        <div style="display: flex; flex-direction: column; gap: 30px;">
+            <!-- Stats Row -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                <div class="glass-card" style="padding: 24px; border-radius: 20px;">
+                    <h3 style="font-size: 13px; color: var(--text-light); font-weight: 600; text-transform: uppercase; margin-bottom: 10px;">Total Classes</h3>
+                    <h2 style="font-size: 32px; font-weight: 800; margin: 0; color: var(--text-dark);">{{ total_classes }}</h2>
+                </div>
+                <div class="glass-card" style="padding: 24px; border-radius: 20px;">
+                    <h3 style="font-size: 13px; color: var(--text-light); font-weight: 600; text-transform: uppercase; margin-bottom: 10px;">Attendance</h3>
+                    <h2 style="font-size: 32px; font-weight: 800; margin: 0; color: {% if attendance_percentage >= 75 %}var(--success){% elif attendance_percentage >= 60 %}var(--warning){% else %}var(--danger){% endif %};">{{ attendance_percentage }}%</h2>
+                </div>
+                <div class="glass-card" style="padding: 24px; border-radius: 20px;">
+                    <h3 style="font-size: 13px; color: var(--text-light); font-weight: 600; text-transform: uppercase; margin-bottom: 10px;">Risk Level</h3>
+                    <h2 style="font-size: 32px; font-weight: 800; margin: 0; color: {% if prediction.risk_level == 'Low' %}var(--success){% elif prediction.risk_level == 'Medium' %}var(--warning){% else %}var(--danger){% endif %};">{{ prediction.risk_level|default:"N/A" }}</h2>
+                </div>
+            </div>
+
+            <!-- Prediction Details -->
+            <div class="glass-card" style="padding: 30px; border-radius: 24px;">
+                <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--text-dark);">Machine Learning Prediction</h3>
+                {% if prediction %}
+                    <div style="background: rgba(0,0,0,0.02); padding: 20px; border-radius: 16px;">
+                        <p style="margin: 0 0 10px 0; font-size: 14px; color: var(--text-light);">Pass Probability</p>
+                        <div style="width: 100%; height: 12px; background: rgba(0,0,0,0.1); border-radius: 6px; overflow: hidden; margin-bottom: 15px;">
+                            {% widthratio prediction.pass_probability 1 100 as probability_percent %}
+                            <div style="height: 100%; width: {{ probability_percent }}%; background: {% if prediction.risk_level == 'Low' %}var(--success){% elif prediction.risk_level == 'Medium' %}var(--warning){% else %}var(--danger){% endif %}; border-radius: 6px;"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 14px;">
+                            <span>{{ probability_percent }}%</span>
+                            <span style="color: var(--text-light); font-size: 12px; font-weight: 500;">Last predicted: {{ prediction.prediction_date|date:"M d, Y H:i" }}</span>
+                        </div>
+                    </div>
+                {% else %}
+                    <div style="text-align: center; padding: 40px; color: var(--text-light);">
+                        <i class="fa-solid fa-robot" style="font-size: 30px; margin-bottom: 10px; opacity: 0.5;"></i>
+                        <p style="margin: 0;">No predictions run for this student yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

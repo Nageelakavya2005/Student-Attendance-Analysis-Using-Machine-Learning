@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section style="min-height: 100vh; padding-top: 150px; padding-bottom: 80px;">
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 60px;">
+            <h1 style="font-size: 48px; font-weight: 800; margin-bottom: 20px;">Platform <span class="gradient-text">Features</span></h1>
+            <p style="color: var(--text-light); font-size: 18px; max-width: 700px; margin: 0 auto;">Everything you need to monitor, analyze, and improve student attendance in one unified platform.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-bottom: 60px;">
+            <div class="glass-card hover-lift" style="padding: 40px; text-align: center;">
+                <div style="width: 70px; height: 70px; background: rgba(79, 70, 229, 0.1); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--primary); margin: 0 auto 20px;">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 15px;">AI-Powered Predictions</h3>
+                <p style="color: var(--text-light); font-size: 14px; line-height: 1.6;">Our XGBoost engine predicts drop-out risks before they happen by analyzing complex attendance patterns.</p>
+            </div>
+
+            <div class="glass-card hover-lift" style="padding: 40px; text-align: center;">
+                <div style="width: 70px; height: 70px; background: rgba(16, 185, 129, 0.1); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--success); margin: 0 auto 20px;">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 15px;">Smart Analytics</h3>
+                <p style="color: var(--text-light); font-size: 14px; line-height: 1.6;">Visualize attendance trends across classes, departments, or entire institutions with interactive graphs.</p>
+            </div>
+
+            <div class="glass-card hover-lift" style="padding: 40px; text-align: center;">
+                <div style="width: 70px; height: 70px; background: rgba(245, 158, 11, 0.1); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--warning); margin: 0 auto 20px;">
+                    <i class="fa-solid fa-bell"></i>
+                </div>
+                <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 15px;">Automated Alerts</h3>
+                <p style="color: var(--text-light); font-size: 14px; line-height: 1.6;">Set custom thresholds and receive instant email or SMS notifications when a student becomes at-risk.</p>
+            </div>
+            
+            <div class="glass-card hover-lift" style="padding: 40px; text-align: center;">
+                <div style="width: 70px; height: 70px; background: rgba(239, 68, 68, 0.1); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--danger); margin: 0 auto 20px;">
+                    <i class="fa-solid fa-file-export"></i>
+                </div>
+                <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 15px;">One-Click Reports</h3>
+                <p style="color: var(--text-light); font-size: 14px; line-height: 1.6;">Generate comprehensive PDF and CSV reports for administrators or compliance officers instantly.</p>
+            </div>
+            
+            <div class="glass-card hover-lift" style="padding: 40px; text-align: center;">
+                <div style="width: 70px; height: 70px; background: rgba(14, 165, 233, 0.1); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #0ea5e9; margin: 0 auto 20px;">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 15px;">Cloud Sync</h3>
+                <p style="color: var(--text-light); font-size: 14px; line-height: 1.6;">All your attendance data is securely backed up to the cloud and synced across all your devices.</p>
+            </div>
+            
+            <div class="glass-card hover-lift" style="padding: 40px; text-align: center;">
+                <div style="width: 70px; height: 70px; background: rgba(168, 85, 247, 0.1); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #a855f7; margin: 0 auto 20px;">
+                    <i class="fa-solid fa-plug"></i>
+                </div>
+                <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 15px;">LMS Integration</h3>
+                <p style="color: var(--text-light); font-size: 14px; line-height: 1.6;">Connects directly with popular Learning Management Systems like Canvas, Moodle, and Blackboard.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

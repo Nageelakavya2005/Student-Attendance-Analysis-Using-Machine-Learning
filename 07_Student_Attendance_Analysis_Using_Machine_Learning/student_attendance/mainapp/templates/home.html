@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container hero-container">
+        <!-- Left Content -->
+        <div class="hero-left">
+            <div class="hero-badge fade-up">
+                <i class="fa-solid fa-robot"></i> AI POWERED • SMART • ACCURATE
+            </div>
+            
+            <h1 class="hero-title fade-up">
+                Student Attendance<br>
+                <span class="gradient-text">Analysis Using</span><br>
+                Machine Learning
+            </h1>
+            
+            <p class="hero-description fade-up">
+                Analyze attendance trends, predict student performance,
+                identify at-risk students, and generate smart reports
+                using advanced Machine Learning algorithms.
+            </p>
+            
+            <div class="hero-buttons fade-up">
+                <a href="{% url 'admin_register' %}" class="btn-primary">
+                    Get Started <i class="fa-solid fa-rocket"></i>
+                </a>
+                <a href="#features" class="btn-secondary">
+                    Explore Features <i class="fa-regular fa-circle-play"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Right Content -->
+        <div class="hero-right">
+            <div class="dashboard-composition">
+                <!-- Glowing Base Platform -->
+                <div class="holographic-platform">
+                    <div class="platform-ring ring-1"></div>
+                    <div class="platform-ring ring-2"></div>
+                    <div class="platform-glow"></div>
+                </div>
+
+                <!-- Floating Elements removed as main.png is now the background -->
+                <div class="dashboard-wrapper parallax-layer" data-speed="0.05">
+                </div>
+
+                <!-- 3D Student Character Image -->
+                <div class="student-wrapper parallax-layer" data-speed="0.1">
+                    <img src="{% static 'images/student.png' %}" alt="3D Student" class="student-img">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Strip Section -->
+<section class="stats-section fade-up">
+    <div class="container">
+        <div class="stats-strip glass-card">
+            <!-- Stat 1 -->
+            <div class="stat-item">
+                <div class="stat-icon icon-purple"><i class="fa-solid fa-user-group"></i></div>
+                <div class="stat-info">
+                    <h3><span class="counter" data-target="1248">0</span>+</h3>
+                    <p>Total Students</p>
+                </div>
+            </div>
+            
+            <div class="stat-divider"></div>
+            
+            <!-- Stat 2 -->
+            <div class="stat-item">
+                <div class="stat-icon icon-green"><i class="fa-regular fa-calendar-check"></i></div>
+                <div class="stat-info">
+                    <h3><span class="counter" data-target="25430">0</span>+</h3>
+                    <p>Attendance Records</p>
+                </div>
+            </div>
+            
+            <div class="stat-divider"></div>
+            
+            <!-- Stat 3 -->
+            <div class="stat-item">
+                <div class="stat-icon icon-orange"><i class="fa-solid fa-chart-line"></i></div>
+                <div class="stat-info">
+                    <h3><span class="counter" data-target="94.6">0</span>%</h3>
+                    <p>Prediction Accuracy</p>
+                </div>
+            </div>
+            
+            <div class="stat-divider"></div>
+            
+            <!-- Stat 4 -->
+            <div class="stat-item">
+                <div class="stat-icon icon-red"><i class="fa-solid fa-shield-heart"></i></div>
+                <div class="stat-info">
+                    <h3><span class="counter" data-target="38">0</span>+</h3>
+                    <p>At Risk Students</p>
+                </div>
+            </div>
+            
+            <div class="stat-divider"></div>
+            
+            <!-- Stat 5 -->
+            <div class="stat-item">
+                <div class="stat-icon icon-blue"><i class="fa-solid fa-clipboard-list"></i></div>
+                <div class="stat-info">
+                    <h3><span class="counter" data-target="180">0</span>+</h3>
+                    <p>Reports Generated</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="features-section">
+    <div class="container">
+        <!-- Section Header -->
+        <div class="section-header fade-up">
+            <div class="subtitle"><span class="line"></span> POWERFUL FEATURES <span class="line"></span></div>
+            <h2 class="title">
+                Everything You Need in One <span class="text-blue">Smart System</span> 
+                <i class="fa-solid fa-wand-magic-sparkles text-warning"></i>
+            </h2>
+        </div>
+        
+        <!-- Features Grid -->
+        <div class="features-grid">
+            <!-- Feature Card 1 -->
+            <div class="feature-card glass-card hover-lift fade-up">
+                <div class="feature-icon-wrapper icon-purple">
+                    <i class="fa-solid fa-clipboard-user"></i>
+                </div>
+                <h3>Attendance Tracking</h3>
+                <p>Effortlessly mark and manage daily attendance with accuracy.</p>
+            </div>
+            
+            <!-- Feature Card 2 -->
+            <div class="feature-card glass-card hover-lift fade-up">
+                <div class="feature-icon-wrapper icon-cyan">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <h3>Analytics & Insights</h3>
+                <p>Visualize trends with interactive charts and powerful insights.</p>
+            </div>
+            
+            <!-- Feature Card 3 -->
+            <div class="feature-card glass-card hover-lift fade-up">
+                <div class="feature-icon-wrapper icon-magenta">
+                    <i class="fa-solid fa-microchip"></i>
+                </div>
+                <h3>ML Predictions</h3>
+                <p>Predict student performance using Random Forest & XGBoost algorithms.</p>
+            </div>
+            
+            <!-- Feature Card 4 -->
+            <div class="feature-card glass-card hover-lift fade-up">
+                <div class="feature-icon-wrapper icon-orange">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <h3>Risk Detection</h3>
+                <p>Identify at-risk students and take proactive academic actions.</p>
+            </div>
+            
+            <!-- Feature Card 5 -->
+            <div class="feature-card glass-card hover-lift fade-up">
+                <div class="feature-icon-wrapper icon-blue">
+                    <i class="fa-solid fa-file-pdf"></i>
+                </div>
+                <h3>Smart Reports</h3>
+                <p>Generate beautiful PDF, Excel & CSV reports in one click.</p>
+            </div>
+            
+            <!-- Feature Card 6 -->
+            <div class="feature-card glass-card hover-lift fade-up">
+                <div class="feature-icon-wrapper icon-red">
+                    <i class="fa-solid fa-bell"></i>
+                </div>
+                <h3>Real-time Alerts</h3>
+                <p>Get instant notifications for low attendance students.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

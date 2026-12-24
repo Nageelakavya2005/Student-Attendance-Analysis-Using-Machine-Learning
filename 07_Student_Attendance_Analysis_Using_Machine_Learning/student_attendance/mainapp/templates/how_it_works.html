@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section style="min-height: 100vh; padding-top: 150px; padding-bottom: 80px;">
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 80px;">
+            <h1 style="font-size: 48px; font-weight: 800; margin-bottom: 20px;"><span class="gradient-text">How It Works</span></h1>
+            <p style="color: var(--text-light); font-size: 18px; max-width: 700px; margin: 0 auto;">From raw data to actionable insights in four simple steps.</p>
+        </div>
+
+        <div style="max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px;">
+            <!-- Step 1 -->
+            <div class="glass-card" style="display: flex; gap: 30px; padding: 40px; align-items: center;">
+                <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; font-weight: 800; flex-shrink: 0; box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);">1</div>
+                <div>
+                    <h3 style="font-size: 24px; font-weight: 700; margin-bottom: 10px;">Data Ingestion</h3>
+                    <p style="color: var(--text-light); line-height: 1.7;">Teachers record daily attendance via the web portal, or the system automatically syncs records from your existing biometric scanners or Learning Management System APIs.</p>
+                </div>
+            </div>
+            
+            <!-- Step 2 -->
+            <div class="glass-card" style="display: flex; gap: 30px; padding: 40px; align-items: center;">
+                <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--success), #34d399); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; font-weight: 800; flex-shrink: 0; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);">2</div>
+                <div>
+                    <h3 style="font-size: 24px; font-weight: 700; margin-bottom: 10px;">Data Preprocessing</h3>
+                    <p style="color: var(--text-light); line-height: 1.7;">The raw data is cleaned and transformed. The system calculates rolling averages, consecutive absence streaks, and identifies historical patterns unique to each student profile.</p>
+                </div>
+            </div>
+            
+            <!-- Step 3 -->
+            <div class="glass-card" style="display: flex; gap: 30px; padding: 40px; align-items: center;">
+                <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--warning), #fbbf24); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; font-weight: 800; flex-shrink: 0; box-shadow: 0 10px 20px rgba(245, 158, 11, 0.3);">3</div>
+                <div>
+                    <h3 style="font-size: 24px; font-weight: 700; margin-bottom: 10px;">Machine Learning Analysis</h3>
+                    <p style="color: var(--text-light); line-height: 1.7;">Our trained XGBoost model evaluates the clean data. It compares current behaviors against thousands of past student records to calculate a personalized "Risk Score" for academic failure or dropout.</p>
+                </div>
+            </div>
+            
+            <!-- Step 4 -->
+            <div class="glass-card" style="display: flex; gap: 30px; padding: 40px; align-items: center;">
+                <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--danger), #f87171); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; font-weight: 800; flex-shrink: 0; box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3);">4</div>
+                <div>
+                    <h3 style="font-size: 24px; font-weight: 700; margin-bottom: 10px;">Actionable Output</h3>
+                    <p style="color: var(--text-light); line-height: 1.7;">If a student's risk score crosses a critical threshold, the system immediately triggers an alert on the administrator dashboard and sends automated notifications for proactive intervention.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

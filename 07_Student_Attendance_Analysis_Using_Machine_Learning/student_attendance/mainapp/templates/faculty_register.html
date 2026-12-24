@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="auth-section" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 120px 20px 50px;">
+    <div class="glass-card" style="width: 100%; max-width: 600px; padding: 40px; position: relative; z-index: 10; overflow: hidden;">
+        <div class="text-center" style="margin-bottom: 30px; text-align: center;">
+            <h2 style="font-size: 28px; margin-bottom: 10px;">Faculty Registration</h2>
+            <p style="color: var(--text-light);">Join your Organization's SAAMS workspace.</p>
+        </div>
+        
+        <form method="POST" action="{% url 'faculty_register' %}">
+            {% csrf_token %}
+
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">Target Organization Name</label>
+                <input type="text" name="organization_name" style="width: 100%; padding: 15px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.6); background: rgba(255,255,255,0.5); backdrop-filter: blur(12px); outline: none; font-size: 15px; color: var(--text-main); transition: all 0.3s ease; box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);" placeholder="e.g. Stanford University" required>
+            </div>
+            
+            <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                <div class="form-group" style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">Username</label>
+                    <input type="text" name="username" style="width: 100%; padding: 15px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.6); background: rgba(255,255,255,0.5); backdrop-filter: blur(12px); outline: none; font-size: 15px; color: var(--text-main); transition: all 0.3s ease; box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);" required>
+                </div>
+                <div class="form-group" style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">Faculty ID</label>
+                    <input type="text" name="faculty_id" style="width: 100%; padding: 15px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.6); background: rgba(255,255,255,0.5); backdrop-filter: blur(12px); outline: none; font-size: 15px; color: var(--text-main); transition: all 0.3s ease; box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);" required>
+                </div>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">Email Address</label>
+                <input type="email" name="email" style="width: 100%; padding: 15px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.6); background: rgba(255,255,255,0.5); backdrop-filter: blur(12px); outline: none; font-size: 15px; color: var(--text-main); transition: all 0.3s ease; box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);" required>
+            </div>
+            
+            <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                <div class="form-group" style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">Department</label>
+                    <input type="text" name="department" style="width: 100%; padding: 15px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.6); background: rgba(255,255,255,0.5); backdrop-filter: blur(12px); outline: none; font-size: 15px; color: var(--text-main); transition: all 0.3s ease; box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);" placeholder="e.g. Computer Science" required>
+                </div>
+                <div class="form-group" style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">Designation</label>
+                    <input type="text" name="designation" style="width: 100%; padding: 15px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.6); background: rgba(255,255,255,0.5); backdrop-filter: blur(12px); outline: none; font-size: 15px; color: var(--text-main); transition: all 0.3s ease; box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);" placeholder="e.g. Associate Professor" required>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 30px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">Password</label>
+                <input type="password" name="password" style="width: 100%; padding: 15px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.6); background: rgba(255,255,255,0.5); backdrop-filter: blur(12px); outline: none; font-size: 15px; color: var(--text-main); transition: all 0.3s ease; box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);" required>
+            </div>
+            
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Register as Faculty</button>
+            
+            <div style="text-align: center; margin-top: 25px; font-size: 14px;">
+                <a href="{% url 'login' %}" style="color: var(--primary); font-weight: 600;">Back to Sign In</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

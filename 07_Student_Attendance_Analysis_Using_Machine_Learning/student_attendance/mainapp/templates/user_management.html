@@ -1,0 +1,180 @@
+{% extends 'dashboardbase.html' %}
+{% block content %}
+<section style="padding-top: 24px;">
+    <!-- Messages -->
+
+
+    <div style="max-width: 1200px; margin: 0 auto; background: rgba(255,255,255,0.7); backdrop-filter: blur(20px); padding: 40px; border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.1);">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <div>
+                <h2 style="margin-bottom: 5px;">Student Management</h2>
+                <p style="color: var(--text-light); margin: 0;">Workspace: <strong>{{ org.organization_name }}</strong></p>
+            </div>
+            <button onclick="document.getElementById('addStudentModal').style.display='flex'" class="btn-primary" style="padding: 10px 20px; font-size: 14px; border: none; cursor: pointer;">
+                <i class="fa-solid fa-user-plus"></i> Add Student
+            </button>
+        </div>
+        
+        <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+            <tr style="background: var(--primary); color: white; text-align: left;">
+                <th style="padding: 15px 20px;">Username</th>
+                <th style="padding: 15px 20px;">Email</th>
+                <th style="padding: 15px 20px;">Role</th>
+                <th style="padding: 15px 20px;">Status</th>
+                <th style="padding: 15px 20px;">Actions</th>
+            </tr>
+            {% for u in users %}
+            <tr style="border-bottom: 1px solid rgba(0,0,0,0.05);">
+                <td style="padding: 15px 20px; font-weight: 500;">{{ u.username }}</td>
+                <td style="padding: 15px 20px; color: var(--text-light);">{{ u.email }}</td>
+                <td style="padding: 15px 20px;">
+                    <span style="background: rgba(91, 33, 182, 0.1); color: var(--primary); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">
+                        {{ u.role }}
+                    </span>
+                </td>
+                <td style="padding: 15px 20px;">
+                    <span style="background: {% if u.status == 'Active' %}rgba(16, 185, 129, 0.1){% elif u.status == 'Pending' %}rgba(245, 158, 11, 0.1){% else %}rgba(239, 68, 68, 0.1){% endif %}; color: {% if u.status == 'Active' %}#10b981{% elif u.status == 'Pending' %}#F59E0B{% else %}#ef4444{% endif %}; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">
+                        {{ u.status }}
+                    </span>
+                </td>
+                <td style="padding: 15px 20px; display: flex; gap: 5px;">
+                    <button type="button" onclick="viewUser('{{ u.username }}', '{{ u.email }}', '{{ u.role }}', '{{ u.status }}', '{{ u.studentprofile.student_id|default:'' }}', '{{ u.studentprofile.branch|default:'' }}', '{{ u.studentprofile.year|default:'' }}', '{{ u.studentprofile.section|default:'' }}', '{{ u.studentprofile.gender|default:'' }}')" style="background: transparent; border: 1px solid var(--primary); color: var(--primary); padding: 6px 12px; border-radius: 8px; cursor: pointer; transition: all 0.3s ease;">View</button>
+                    <form action="{% url 'suspend_user' u.id %}" method="POST" style="margin: 0;">
+                        {% csrf_token %}
+                        {% if u.status == 'Active' %}
+                            <button type="submit" style="background: transparent; border: 1px solid #F59E0B; color: #F59E0B; padding: 6px 12px; border-radius: 8px; cursor: pointer; transition: all 0.3s ease;">Suspend</button>
+                        {% elif u.status == 'Pending' %}
+                            <button type="submit" style="background: var(--primary); border: 1px solid var(--primary); color: white; padding: 6px 12px; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);">Accept</button>
+                        {% else %}
+                            <button type="submit" style="background: transparent; border: 1px solid #10B981; color: #10B981; padding: 6px 12px; border-radius: 8px; cursor: pointer; transition: all 0.3s ease;">Activate</button>
+                        {% endif %}
+                    </form>
+                    <form action="{% url 'delete_user' u.id %}" method="POST" onsubmit="return confirm('Are you sure you want to remove this student?');" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" style="background: transparent; border: 1px solid #EF4444; color: #EF4444; padding: 6px 12px; border-radius: 8px; cursor: pointer; transition: all 0.3s ease;">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="text-align: center; padding: 40px; color: var(--text-light);">No students found in this workspace.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.6); padding: 40px; border-radius: 24px; width: 500px; max-width: 90vw; max-height: 90vh; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; box-shadow: 0 20px 40px rgba(0,0,0,0.2); position: relative;">
+            <button onclick="document.getElementById('addStudentModal').style.display='none'" style="position: absolute; top: 20px; right: 20px; background: transparent; border: none; font-size: 20px; color: var(--text-light); cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
+            <h3 style="margin-bottom: 8px; font-size: 22px;">Add Student</h3>
+            <p style="color: var(--text-light); margin-bottom: 30px; font-size: 14px;">Register a new student and assign credentials.</p>
+            
+            <form method="POST" action="{% url 'add_student' %}" style="display: flex; flex-direction: column; gap: 20px;">
+                {% csrf_token %}
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="font-size: 13px; font-weight: 600; color: var(--text-light);">Username</label>
+                        <input type="text" name="username" required placeholder="e.g. jdoe123" style="padding: 12px 15px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); box-sizing: border-box; font-size: 14px; font-family: inherit;">
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="font-size: 13px; font-weight: 600; color: var(--text-light);">Email</label>
+                        <input type="email" name="email" required placeholder="student@example.com" style="padding: 12px 15px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); box-sizing: border-box; font-size: 14px; font-family: inherit;">
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="font-size: 13px; font-weight: 600; color: var(--text-light);">Password</label>
+                        <input type="password" name="password" required placeholder="Secure password" style="padding: 12px 15px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); box-sizing: border-box; font-size: 14px; font-family: inherit;">
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="font-size: 13px; font-weight: 600; color: var(--text-light);">Student ID</label>
+                        <input type="text" name="student_id" required placeholder="e.g. STU-001" style="padding: 12px 15px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); box-sizing: border-box; font-size: 14px; font-family: inherit;">
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="font-size: 13px; font-weight: 600; color: var(--text-light);">Branch</label>
+                        <input type="text" name="branch" required placeholder="e.g. CSE" style="padding: 12px 15px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); box-sizing: border-box; font-size: 14px; font-family: inherit;">
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="font-size: 13px; font-weight: 600; color: var(--text-light);">Year</label>
+                        <select name="year" required style="padding: 12px 15px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); box-sizing: border-box; font-size: 14px; font-family: inherit; background: white;">
+                            <option value="1">1st Year</option>
+                            <option value="2">2nd Year</option>
+                            <option value="3">3rd Year</option>
+                            <option value="4">4th Year</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="font-size: 13px; font-weight: 600; color: var(--text-light);">Section</label>
+                        <input type="text" name="section" required placeholder="e.g. A" style="padding: 12px 15px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); box-sizing: border-box; font-size: 14px; font-family: inherit;">
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="font-size: 13px; font-weight: 600; color: var(--text-light);">Gender</label>
+                        <select name="gender" required style="padding: 12px 15px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); box-sizing: border-box; font-size: 14px; font-family: inherit; background: white;">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top: 10px; width: 100%; justify-content: center; border: none; cursor: pointer; padding: 14px;">Register Student</button>
+            </form>
+        </div>
+    </div>
+    <!-- View User Modal -->
+    <div id="viewUserModal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.6); padding: 40px; border-radius: 24px; width: 450px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); position: relative;">
+            <button onclick="document.getElementById('viewUserModal').style.display='none'" style="position: absolute; top: 20px; right: 20px; background: transparent; border: none; font-size: 20px; color: var(--text-light); cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
+            <h3 style="margin-bottom: 20px; font-size: 22px; color: var(--primary);">Student Details</h3>
+            
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 10px;">
+                    <span style="color: var(--text-light); font-weight: 600; font-size: 14px;">Username</span>
+                    <span id="viewUsername" style="font-weight: 500;"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 10px;">
+                    <span style="color: var(--text-light); font-weight: 600; font-size: 14px;">Email</span>
+                    <span id="viewEmail" style="font-weight: 500;"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 10px;">
+                    <span style="color: var(--text-light); font-weight: 600; font-size: 14px;">Role</span>
+                    <span id="viewRole" style="font-weight: 500;"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 10px;">
+                    <span style="color: var(--text-light); font-weight: 600; font-size: 14px;">Status</span>
+                    <span id="viewStatus" style="font-weight: 500;"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 10px;">
+                    <span style="color: var(--text-light); font-weight: 600; font-size: 14px;">Student ID</span>
+                    <span id="viewStudentId" style="font-weight: 500;"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 10px;">
+                    <span style="color: var(--text-light); font-weight: 600; font-size: 14px;">Branch</span>
+                    <span id="viewBranch" style="font-weight: 500;"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 10px;">
+                    <span style="color: var(--text-light); font-weight: 600; font-size: 14px;">Year & Section</span>
+                    <span id="viewYearSection" style="font-weight: 500;"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-light); font-weight: 600; font-size: 14px;">Gender</span>
+                    <span id="viewGender" style="font-weight: 500;"></span>
+                </div>
+            </div>
+            
+            <button onclick="document.getElementById('viewUserModal').style.display='none'" class="btn-primary" style="margin-top: 30px; width: 100%; justify-content: center; border: none; cursor: pointer; padding: 12px; font-weight: 600;">Close</button>
+        </div>
+    </div>
+</section>
+
+<script>
+function viewUser(username, email, role, status, studentId, branch, year, section, gender) {
+    document.getElementById('viewUsername').innerText = username;
+    document.getElementById('viewEmail').innerText = email;
+    document.getElementById('viewRole').innerText = role;
+    document.getElementById('viewStatus').innerText = status;
+    document.getElementById('viewStudentId').innerText = studentId || 'N/A';
+    document.getElementById('viewBranch').innerText = branch || 'N/A';
+    document.getElementById('viewYearSection').innerText = (year ? year + ' Year ' : '') + (section ? 'Sec ' + section : 'N/A');
+    document.getElementById('viewGender').innerText = gender || 'N/A';
+    document.getElementById('viewUserModal').style.display = 'flex';
+}
+</script>
+{% endblock %}

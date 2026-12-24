@@ -1,0 +1,71 @@
+{% extends 'dashboardbase.html' %}
+{% block content %}
+<section style="padding-top: 24px;">
+    <!-- Messages -->
+
+
+    <div style="max-width: 800px; background: rgba(255,255,255,0.7); backdrop-filter: blur(20px); padding: 40px; border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.1);">
+        
+        <div style="margin-bottom: 30px;">
+            <h2 style="margin-bottom: 5px;">Organization Settings</h2>
+            <p style="color: var(--text-light); margin: 0;">Update your workspace profile and configuration.</p>
+        </div>
+        
+        <form method="POST" action="{% url 'settings' %}" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 20px;">
+            {% csrf_token %}
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <label style="font-size: 13px; font-weight: 600; color: var(--text-light);">Organization Name</label>
+                    <input type="text" name="organization_name" value="{{ org.organization_name }}" required style="padding: 12px 15px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); box-sizing: border-box; font-size: 14px; font-family: inherit;">
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <label style="font-size: 13px; font-weight: 600; color: var(--text-light);">Organization Email</label>
+                    <input type="email" name="organization_email" value="{{ org.organization_email }}" required style="padding: 12px 15px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); box-sizing: border-box; font-size: 14px; font-family: inherit;">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <label style="font-size: 13px; font-weight: 600; color: var(--text-light);">Contact Number</label>
+                    <input type="text" name="contact_number" value="{{ org.contact_number }}" required style="padding: 12px 15px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); box-sizing: border-box; font-size: 14px; font-family: inherit;">
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <label style="font-size: 13px; font-weight: 600; color: var(--text-light);">Website URL</label>
+                    <input type="url" name="website" value="{{ org.website|default:'' }}" placeholder="https://example.com" style="padding: 12px 15px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); box-sizing: border-box; font-size: 14px; font-family: inherit;">
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <label style="font-size: 13px; font-weight: 600; color: var(--text-light);">Address</label>
+                <textarea name="address" rows="3" required style="padding: 12px 15px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); box-sizing: border-box; font-size: 14px; font-family: inherit; resize: vertical;">{{ org.address }}</textarea>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <label style="font-size: 13px; font-weight: 600; color: var(--text-light);">Description</label>
+                <textarea name="description" rows="3" style="padding: 12px 15px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); box-sizing: border-box; font-size: 14px; font-family: inherit; resize: vertical;">{{ org.description|default:'' }}</textarea>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <label style="font-size: 13px; font-weight: 600; color: var(--text-light);">Organization Logo</label>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    {% if org.logo %}
+                        <div style="width: 60px; height: 60px; border-radius: 12px; overflow: hidden; background: white; border: 1px solid rgba(0,0,0,0.1);">
+                            <img src="{{ org.logo.url }}" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                    {% else %}
+                        <div style="width: 60px; height: 60px; border-radius: 12px; background: rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center; color: var(--text-light);">
+                            <i class="fa-solid fa-image"></i>
+                        </div>
+                    {% endif %}
+                    <input type="file" name="logo" accept="image/*" style="font-size: 14px;">
+                </div>
+            </div>
+            
+            <div style="margin-top: 10px; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 20px;">
+                <button type="submit" class="btn-primary" style="padding: 12px 24px; border: none; cursor: pointer; font-weight: 600;">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

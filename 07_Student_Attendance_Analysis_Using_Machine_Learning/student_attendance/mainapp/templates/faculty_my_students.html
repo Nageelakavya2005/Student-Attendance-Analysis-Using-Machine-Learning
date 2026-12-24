@@ -1,0 +1,61 @@
+{% extends 'dashboardbase.html' %}
+{% block content %}
+<section style="padding-top: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <div>
+            <h2 style="margin-bottom: 5px;">My Assigned Students</h2>
+            <p style="color: var(--text-light); margin: 0;">Students in your assigned Branch, Year, and Section.</p>
+        </div>
+        <a href="{% url 'print_report' %}" target="_blank" class="btn-primary" style="padding: 10px 20px; font-size: 14px; gap: 8px; text-decoration: none;">
+            <i class="fa-solid fa-file-pdf"></i> Generate PDF Report
+        </a>
+    </div>
+
+    <div class="glass-card" style="padding: 30px; border-radius: 24px; overflow: hidden;">
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 1px solid rgba(0,0,0,0.05);">
+                        <th style="padding: 15px 20px; font-weight: 600; color: var(--text-light); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Student</th>
+                        <th style="padding: 15px 20px; font-weight: 600; color: var(--text-light); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Student ID</th>
+                        <th style="padding: 15px 20px; font-weight: 600; color: var(--text-light); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Branch/Sec</th>
+                        <th style="padding: 15px 20px; font-weight: 600; color: var(--text-light); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr style="border-bottom: 1px solid rgba(0,0,0,0.02); transition: background 0.3s ease;">
+                        <td style="padding: 15px 20px;">
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                <div style="width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.1), rgba(var(--secondary-rgb), 0.1)); display: flex; align-items: center; justify-content: center; color: var(--primary); font-weight: 700;">
+                                    {{ s.user.username|make_list|first|upper }}
+                                </div>
+                                <div>
+                                    <p style="margin: 0; font-weight: 600; color: var(--text-dark);">{{ s.user.username }}</p>
+                                    <p style="margin: 0; font-size: 12px; color: var(--text-light);">{{ s.user.email }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding: 15px 20px; font-weight: 500; color: var(--text-dark);">{{ s.student_id }}</td>
+                        <td style="padding: 15px 20px; color: var(--text-light);">
+                            {{ s.branch }} - {{ s.year }} Yr, Sec {{ s.section }}
+                        </td>
+                        <td style="padding: 15px 20px; display: flex; gap: 10px;">
+                            <a href="{% url 'view_student_profile' s.id %}" style="background: transparent; border: 1px solid var(--primary); color: var(--primary); padding: 6px 12px; border-radius: 8px; cursor: pointer; transition: all 0.2s; text-decoration: none; font-size: 13px; font-family: inherit; display: inline-block;" onmouseover="this.style.background='var(--primary)'; this.style.color='white';" onmouseout="this.style.background='transparent'; this.style.color='var(--primary)';">
+                                <i class="fa-solid fa-eye"></i> View Profile
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="padding: 40px; text-align: center; color: var(--text-light);">
+                            No students are assigned to your Branch, Year, and Section yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

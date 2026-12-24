@@ -1,0 +1,261 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAAMS - Student Attendance Analysis</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+    
+    <!-- Global Fullscreen Notifications -->
+    {% if messages %}
+    <div id="global-notification-overlay" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 999999; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: all 0.4s ease;">
+        <div id="global-notification-card" style="background: var(--bg-surface, #fff); padding: 40px; border-radius: 24px; box-shadow: 0 25px 50px rgba(0,0,0,0.3); max-width: 450px; width: 90%; text-align: center; border: 1px solid var(--glass-border, rgba(255,255,255,0.2)); transform: scale(0.8) translateY(20px); opacity: 0; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+            {% for message in messages %}
+                <div class="notification-item">
+                    {% if message.tags == 'success' %}
+                        <div style="width: 80px; height: 80px; background: rgba(16, 185, 129, 0.1); color: #10B981; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px;">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <h3 style="color: var(--text-main, #000); font-size: 24px; margin-bottom: 10px;">Success</h3>
+                    {% elif message.tags == 'error' %}
+                        <div style="width: 80px; height: 80px; background: rgba(239, 68, 68, 0.1); color: #EF4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px;">
+                            <i class="fa-solid fa-xmark"></i>
+                        </div>
+                        <h3 style="color: var(--text-main, #000); font-size: 24px; margin-bottom: 10px;">Error</h3>
+                    {% else %}
+                        <div style="width: 80px; height: 80px; background: rgba(245, 158, 11, 0.1); color: #F59E0B; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px;">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                        </div>
+                        <h3 style="color: var(--text-main, #000); font-size: 24px; margin-bottom: 10px;">Notice</h3>
+                    {% endif %}
+                    <p style="color: var(--text-light, #666); font-size: 16px; line-height: 1.6; margin-bottom: 30px;">{{ message }}</p>
+                </div>
+            {% endfor %}
+            <button onclick="closeNotification()" style="width: 100%; padding: 14px; font-size: 16px; border-radius: 12px; border: none; cursor: pointer; background: var(--primary, #4F46E5); color: white; font-weight: 600;">
+                Okay
+            </button>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const overlay = document.getElementById('global-notification-overlay');
+            const card = document.getElementById('global-notification-card');
+            if (overlay && card) {
+                // Ensure page loader hides quickly so notification is visible
+                const loader = document.getElementById('page-loader');
+                if(loader) { loader.style.display = 'none'; }
+                
+                overlay.style.visibility = 'visible';
+                overlay.style.opacity = '1';
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'scale(1) translateY(0)';
+                }, 100);
+            }
+        });
+
+        function closeNotification() {
+            const overlay = document.getElementById('global-notification-overlay');
+            const card = document.getElementById('global-notification-card');
+            if (overlay && card) {
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.8) translateY(20px)';
+                setTimeout(() => {
+                    overlay.style.opacity = '0';
+                    setTimeout(() => { overlay.style.visibility = 'hidden'; overlay.remove(); }, 400);
+                }, 200);
+            }
+        }
+    </script>
+    {% endif %}
+</head>
+<body>
+    <!-- Fullscreen Lazy Loading Overlay -->
+    <div id="page-loader" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(var(--bg-base-rgb, 15, 23, 42), 0.95); background-color: var(--bg-base); opacity: 0.98; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 99999; display: flex; align-items: center; justify-content: center; flex-direction: column; transition: opacity 0.6s cubic-bezier(0.8, 0, 0.2, 1), visibility 0.6s ease;">
+        <div class="loader-container">
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div class="ring ring-3"></div>
+            <div class="loader-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+        </div>
+        <div class="loader-text-wrapper">
+            <span class="loader-text">SAAMS</span>
+            <span class="loader-sub">Preparing Workspace...</span>
+        </div>
+    </div>
+
+    <style>
+        .loader-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 800px;
+        }
+        .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        }
+        .ring-1 {
+            width: 150px; height: 150px;
+            border-top: 4px solid var(--primary);
+            border-left: 4px solid var(--primary);
+            animation: rotateRing 2s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+        }
+        .ring-2 {
+            width: 110px; height: 110px;
+            border-bottom: 4px solid #ec4899;
+            border-right: 4px solid #ec4899;
+            animation: rotateRingReverse 2.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+        }
+        .ring-3 {
+            width: 70px; height: 70px;
+            border-top: 4px solid #06b6d4;
+            border-bottom: 4px solid #06b6d4;
+            animation: rotateRing3D 3s linear infinite;
+        }
+        .loader-icon {
+            position: absolute;
+            font-size: 36px;
+            color: var(--text-main);
+            text-shadow: 0 0 15px var(--glass-border);
+            animation: floatIcon 3s ease-in-out infinite;
+        }
+        .loader-text-wrapper {
+            margin-top: 40px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .loader-text {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: 12px;
+            margin-right: -12px;
+            color: transparent;
+            background: linear-gradient(90deg, var(--primary), #ec4899, #06b6d4, var(--primary));
+            background-size: 300%;
+            -webkit-background-clip: text;
+            animation: gradientText 4s linear infinite;
+        }
+        .loader-sub {
+            color: var(--text-light);
+            font-size: 14px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            animation: pulseText 2s ease-in-out infinite;
+        }
+        
+        @keyframes rotateRing { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes rotateRingReverse { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
+        @keyframes rotateRing3D { 0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); } 100% { transform: rotateX(360deg) rotateY(180deg) rotateZ(360deg); } }
+        @keyframes floatIcon { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.1); color: var(--primary); } }
+        @keyframes gradientText { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+        @keyframes pulseText { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+    </style>
+
+    <script>
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                const loader = document.getElementById('page-loader');
+                if (loader) {
+                    loader.style.opacity = '0';
+                    loader.style.visibility = 'hidden';
+                }
+            }, 1000); // 1 second delay
+        });
+        document.addEventListener('DOMContentLoaded', function() {
+            const links = document.querySelectorAll('a[href]:not([target="_blank"]):not([href^="#"]):not([href^="javascript:"])');
+            links.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    if (e.ctrlKey || e.shiftKey || e.metaKey || e.which === 2) return;
+                    const loader = document.getElementById('page-loader');
+                    if (loader) {
+                        loader.style.opacity = '0.98';
+                        loader.style.visibility = 'visible';
+                    }
+                });
+            });
+            const forms = document.querySelectorAll('form:not([target="_blank"])');
+            forms.forEach(form => {
+                form.addEventListener('submit', function() {
+                    const loader = document.getElementById('page-loader');
+                    if (loader) {
+                        loader.style.opacity = '0.98';
+                        loader.style.visibility = 'visible';
+                    }
+                });
+            });
+        });
+    </script>
+
+    <!-- Background Environment -->
+    <div class="bg-environment">
+        <div class="bg-sphere sphere-1"></div>
+        <div class="bg-sphere sphere-2"></div>
+        <div class="bg-sphere sphere-3"></div>
+        <div class="bg-grid"></div>
+        <canvas id="particle-canvas"></canvas>
+    </div>
+
+    <!-- Floating Navbar -->
+    <nav class="floating-navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="{% url 'home' %}" class="logo">
+                    <div class="logo-icon-wrapper">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-title">SAAMS</span>
+                        <span class="logo-sub">Student Attendance Analysis</span>
+                    </div>
+                </a>
+            </div>
+            <div class="nav-center">
+                <ul class="nav-links">
+                    <li><a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
+                    <li><a href="{% url 'about' %}" class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a></li>
+                    <li><a href="{% url 'features' %}" class="{% if request.resolver_match.url_name == 'features' %}active{% endif %}">Features</a></li>
+                    <li><a href="{% url 'how_it_works' %}" class="{% if request.resolver_match.url_name == 'how_it_works' %}active{% endif %}">How It Works</a></li>
+                    <li><a href="{% url 'contact' %}" class="{% if request.resolver_match.url_name == 'contact' %}active{% endif %}">Contact</a></li>
+                </ul>
+            </div>
+            <div class="nav-right">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-circle-half-stroke"></i>
+                </button>
+                <a href="{% url 'login' %}" class="btn-login">
+                    <i class="fa-regular fa-user"></i> Login / Register
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
