@@ -68,4 +68,17 @@ Samskruthi College of Engineering and Technology
 
 GitHub: https://github.com/Nageelakavya2005
 
-Project: Student Attendance Analysis Using Machine Learning
+Project: Student Attendance Analysis Using Machine Learning.
+
+10. Project Screenshots
+
+The following screenshots represent the project files and implementation.
+
+WhatsApp Image 2026-12-24 at 1.07.11 PM.jpeg
+"Screenshot 1" (07_Student_Attendance_Analysis_Using_Machine_Learning/WhatsApp%20Image%202026-12-24%20at%201.07.11%20PM.jpeg)
+WhatsApp Image 2026-12-24 at 1.07.51 PM.jpeg
+"Screenshot 2" (07_Student_Attendance_Analysis_Using_Machine_Learning/WhatsApp%20Image%202026-12-24%20at%201.07.51%20PM.jpeg)
+WhatsApp Image 2026-12-24 at 1.08.10 PM.jpeg
+"Screenshot 3" (07_Student_Attendance_Analysis_Using_Machine_Learning/WhatsApp%20Image%202026-12-24%20at%201.08.10%20PM.jpeg)
+WhatsApp Image 2026-12-24 at 1.08.41 PM.jpeg
+"Screenshot 4" (07_Student_Attendance_Analysis_Using_Machine_Learning/WhatsApp%20Image%202026-12-24%20at%201.08.41%20PM.jpeg)
